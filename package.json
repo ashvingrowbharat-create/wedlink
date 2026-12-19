@@ -14,7 +14,6 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "astro": "7.5.1",
-    "lightningcss-win32-x64-msvc": "^1.33.0",
     "tailwindcss": "^4.3.5",
     "vite": "8.4.3"
   }
