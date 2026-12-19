@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gold: #C8AF6B;
+  --font-script: "Great Vibes", cursive;
+  --font-body: "Poppins", sans-serif;
+  --font-heading: Georgia, serif;
+  --font-krylon: "Cormorant Garamond", serif;
+}

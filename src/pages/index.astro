@@ -1,0 +1,51 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import BottomNav from "../components/BottomNav.astro";
+import GoldButton from "../components/GoldButton.astro";
+import CornerLeaves from "../components/CornerLeaves.astro";
+import { wedding } from "../data/wedding";
+import couple from "../assets/images/home/couple.png";
+import border from "../assets/images/decorations/photo-border.svg";
+---
+
+<MainLayout title="Wedlink">
+  <!-- 1. फ़ोटो (Figma: 375 x 284) -->
+  <div class="h-[284px] w-[375px]">
+    <img src={couple.src} alt="Couple" class="h-[284px] w-[375px] object-cover" />
+  </div>
+
+  <!-- 2. नक़्क़ाशी (Figma का सटीक नाप) -->
+  <img
+    src={border.src}
+    alt=""
+    class="absolute left-[-2.48px] top-[191.44px] z-10 h-[271.37px] w-[378.48px] max-w-none"
+  />
+
+  <!-- 3. नाम, तारीख़, जगह, लाइनें -->
+  <section class="relative z-20 px-6 pb-40 pt-5 text-center">
+    <p class="font-script text-2xl">{wedding.bride}</p>
+    <p class="font-heading text-2xl">&</p>
+    <p class="font-script text-2xl">{wedding.groom}</p>
+
+    <div class="mx-auto mt-4 w-[255px] border-y-[0.5px] border-black py-3 font-heading text-lg font-bold tracking-[0.25em]">
+      {wedding.date}
+    </div>
+
+    <p class="mt-4 text-xs">{wedding.place}</p>
+
+    <p class="mx-auto mt-6 w-[225px] font-krylon text-[16px] leading-none">{wedding.line1}</p>
+    <p class="mx-auto mt-6 w-[225px] font-krylon text-[16px] leading-none">{wedding.line2}</p>
+  </section>
+
+  <!-- 4. Itinerary बटन (Figma: 149 x 40, top 668, left 113) -->
+  <GoldButton
+    href="/events"
+    class="absolute left-[113px] top-[668px] z-20 h-[40px] w-[149px]"
+  >
+    Itinerary
+  </GoldButton>
+
+  <!-- 5. पत्तियाँ और नीचे का बार -->
+  <CornerLeaves />
+  <BottomNav current="Home" />
+</MainLayout>

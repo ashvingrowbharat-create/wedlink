@@ -1,0 +1,129 @@
+---
+import languageIcon from "../assets/icons/language.png";
+
+const languages = [
+  { code: "en", label: "English" },
+  { code: "hi", label: "Hindi" },
+  { code: "ur", label: "Urdu" },
+];
+---
+
+<button
+  id="lang-btn"
+  type="button"
+  aria-label="Language"
+  class="absolute left-[329px] top-[18px] z-30 flex h-[32px] w-[32px] items-center justify-center rounded-full bg-white p-[6px]"
+>
+  <img src={languageIcon.src} alt="" class="h-full w-full object-contain" />
+</button>
+
+<ul
+  id="lang-menu"
+  class="absolute left-[264px] top-[55px] z-30 hidden h-[81px] w-[97px] flex-col justify-around rounded-[6px] bg-white py-1 text-[11px] shadow-md"
+>
+  {
+    languages.map((lang) => (
+      <li>
+        <button
+          type="button"
+          data-lang={lang.code}
+          class="lang-item w-full px-3 text-left text-gray-500"
+        >
+          {lang.label}
+        </button>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  // Key = English text (jem HTML ma chhe), value = translation
+  const translations: Record<string, Record<string, string>> = {
+    hi: {
+      "SWEET MEMORIES": "मीठी यादें",
+      "Captured Moments": "यादगार पल",
+      "Home": "होम",
+      "Gallery": "गैलरी",
+      "Events": "कार्यक्रम",
+      "Wishes": "शुभकामनाएँ",
+      "Call Us": "कॉल करें",
+      "Upload Photos": "फोटो अपलोड करें",
+      "WEDDING FRIDAY TO SUNDAY": "शादी शुक्रवार से रविवार",
+      "Events Timeline": "कार्यक्रम समय-सारणी",
+      "Get Details": "विवरण देखें",
+      "GUEST DIARY": "अतिथि डायरी",
+      "Precious Wishes": "अनमोल शुभकामनाएँ",
+      "Want to add your wish": "अपनी शुभकामना जोड़ें",
+      "Submit": "भेजें",
+    },
+    ur: {
+      "SWEET MEMORIES": "میٹھی یادیں",
+      "Captured Moments": "یادگار لمحات",
+      "Home": "ہوم",
+      "Gallery": "گیلری",
+      "Events": "تقریبات",
+      "Wishes": "نیک تمنائیں",
+      "Call Us": "کال کریں",
+      "Upload Photos": "تصاویر اپلوڈ کریں",
+      "WEDDING FRIDAY TO SUNDAY": "شادی جمعہ سے اتوار",
+      "Events Timeline": "تقریبات کا نظام الاوقات",
+      "Get Details": "تفصیلات دیکھیں",
+      "GUEST DIARY": "مہمانوں کی ڈائری",
+      "Precious Wishes": "قیمتی نیک تمنائیں",
+      "Want to add your wish": "اپنی نیک خواہش شامل کریں",
+      "Submit": "بھیجیں",
+    },
+  };
+
+  const btn = document.getElementById("lang-btn");
+  const menu = document.getElementById("lang-menu");
+  const items = document.querySelectorAll<HTMLButtonElement>(".lang-item");
+
+  function closeMenu() {
+    menu?.classList.add("hidden");
+    menu?.classList.remove("flex");
+  }
+
+  function applyLanguage(code: string) {
+    document.documentElement.lang = code;
+
+    document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
+      // Pehli var original English text yaad rakho
+      if (!el.dataset.en) el.dataset.en = (el.textContent ?? "").trim();
+      const en = el.dataset.en ?? "";
+      el.textContent = translations[code]?.[en] ?? en;
+    });
+
+    items.forEach((item) => {
+      const active = item.dataset.lang === code;
+      item.classList.toggle("text-gold", active);
+      item.classList.toggle("text-gray-500", !active);
+    });
+
+    try {
+      localStorage.setItem("lang", code);
+    } catch {}
+  }
+
+  btn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menu?.classList.toggle("hidden");
+    menu?.classList.toggle("flex");
+  });
+
+  items.forEach((item) => {
+    item.addEventListener("click", () => {
+      applyLanguage(item.dataset.lang ?? "en");
+      closeMenu();
+    });
+  });
+
+  document.addEventListener("click", closeMenu);
+
+  // Page khule tyare pehla ni choose kareli bhasha lagavo
+  let saved = "en";
+  try {
+    saved = localStorage.getItem("lang") ?? "en";
+  } catch {}
+  applyLanguage(saved);
+</script>

@@ -1,0 +1,43 @@
+---
+import "../styles/global.css";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Great+Vibes&family=Poppins:wght@400&display=swap" rel="stylesheet" />
+  </head>
+  <body class="overflow-hidden bg-white font-body text-black">
+    <main id="screen" class="relative mx-auto h-[812px] w-[375px] overflow-hidden">
+      <LanguageSwitcher />
+      <slot />
+    </main>
+
+    <script>
+      function fitScreen() {
+        const screen = document.getElementById("screen");
+        if (!screen) return;
+        const scale = Math.min(
+          1,
+          window.innerHeight / 812,
+          window.innerWidth / 375
+        );
+        screen.style.zoom = String(scale);
+      }
+      fitScreen();
+      window.addEventListener("resize", fitScreen);
+    </script>
+  </body>
+</html>

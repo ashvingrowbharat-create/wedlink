@@ -1,0 +1,52 @@
+---
+import homeIcon from "../assets/icons/home.svg";
+import galleryIcon from "../assets/icons/gallery.svg";
+import eventIcon from "../assets/icons/event.svg";
+import wishesIcon from "../assets/icons/wishes.svg";
+import callIcon from "../assets/icons/call-calling.svg";
+import { wedding } from "../data/wedding";
+
+interface Props {
+  current?: string;
+}
+
+const { current = "Home" } = Astro.props;
+
+const items = [
+  { name: "Home", href: "/", icon: homeIcon },
+  { name: "Gallery", href: "/gallery", icon: galleryIcon },
+  { name: "Events", href: "/events", icon: eventIcon },
+  { name: "Wishes", href: "/wishes", icon: wishesIcon },
+  { name: "Call Us", href: `tel:${wedding.phone}`, icon: callIcon },
+];
+---
+
+<nav
+  class="absolute bottom-0 left-0 z-30 flex w-full items-end justify-around bg-white px-2 pb-2 pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.08)]"
+>
+  {
+    items.map((item) => {
+      const isActive = item.name === current;
+      const maskStyle = `-webkit-mask: url(${item.icon.src}) center / contain no-repeat; mask: url(${item.icon.src}) center / contain no-repeat;`;
+      return (
+        <a href={item.href} class="flex w-16 flex-col items-center gap-1 text-xs">
+          <span
+            class={
+              item.name === "Events"
+                ? "-mt-8 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 shadow-md"
+                : ""
+            }
+          >
+            <span
+              class={`block h-6 w-6 ${isActive ? "bg-gold" : "bg-gray-400"}`}
+              style={maskStyle}
+            />
+          </span>
+          <span class={isActive ? "text-gold" : "text-gray-500"} data-i18n>
+            {item.name}
+          </span>
+        </a>
+      );
+    })
+  }
+</nav>

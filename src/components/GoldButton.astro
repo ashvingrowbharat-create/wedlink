@@ -1,0 +1,15 @@
+---
+interface Props {
+  href?: string;
+  class?: string;
+}
+
+const { href = "#", class: extra = "" } = Astro.props;
+---
+
+<a
+  href={href}
+  class={`inline-flex items-center justify-center rounded-tl-[12px] rounded-br-[12px] bg-gold font-heading text-sm font-bold text-white ${extra}`}
+>
+  <slot />
+</a>

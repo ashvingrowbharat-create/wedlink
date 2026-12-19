@@ -1,0 +1,148 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import BottomNav from "../components/BottomNav.astro";
+import WishCard from "../components/WishCard.astro";
+import WishForm from "../components/WishForm.astro";
+import { wishes } from "../data/wishes";
+---
+
+<MainLayout title="Wishes - Wedlink">
+
+  <div class="absolute inset-0 overflow-y-auto pb-[120px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+    <PageHeader eyebrow="GUEST DIARY" title="Precious Wishes" />
+
+    <!-- Wishes carousel (swipe / scroll) -->
+    <section class="mt-4">
+      <div
+        id="wish-track"
+        class="relative flex snap-x snap-mandatory scroll-pl-[26px] gap-[26px] overflow-x-auto px-[26px] py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {wishes.map((wish) => <WishCard wish={wish} />)}
+      </div>
+
+      <!-- Dots JS thi banse -->
+      <div id="wish-dots" class="mt-1 flex justify-center gap-[6px]"></div>
+    </section>
+
+    <WishForm />
+
+  </div>
+
+  <BottomNav current="Wishes" />
+
+</MainLayout>
+
+<script>
+  const track = document.getElementById("wish-track");
+  const dotsBox = document.getElementById("wish-dots");
+  const form = document.getElementById("wish-form") as HTMLFormElement | null;
+  const nameInput = document.getElementById("wish-name") as HTMLInputElement | null;
+  const relationInput = document.getElementById("wish-relation") as HTMLInputElement | null;
+  const messageInput = document.getElementById("wish-message") as HTMLTextAreaElement | null;
+  const statusEl = document.getElementById("wish-status");
+
+  type NewWish = { name: string; relation: string; message: string };
+  const STORAGE_KEY = "wedlink-wishes";
+
+  function getCards() {
+    return Array.from(track?.querySelectorAll<HTMLElement>("[data-wish-card]") ?? []);
+  }
+
+  // Dots: dar card mate ek
+  function updateDots() {
+    if (!track || !dotsBox) return;
+    const list = getCards();
+    let active = 0;
+    let best = Infinity;
+    list.forEach((card, i) => {
+      const diff = Math.abs(card.offsetLeft - (track.scrollLeft + 26));
+      if (diff < best) {
+        best = diff;
+        active = i;
+      }
+    });
+    Array.from(dotsBox.children).forEach((dot, i) => {
+      dot.classList.toggle("bg-gold", i === active);
+      dot.classList.toggle("bg-gray-300", i !== active);
+    });
+  }
+
+  function renderDots() {
+    if (!dotsBox) return;
+    dotsBox.innerHTML = "";
+    getCards().forEach(() => {
+      const dot = document.createElement("span");
+      dot.className = "h-[6px] w-[6px] rounded-full bg-gray-300";
+      dotsBox.appendChild(dot);
+    });
+    updateDots();
+  }
+
+  // Pehlo card clone karine navi wish ma text badlo (HTML fari lakhvu nathi pade)
+  function addWishCard(wish: NewWish) {
+    const first = getCards()[0];
+    if (!track || !first) return;
+    const card = first.cloneNode(true) as HTMLElement;
+
+    const setText = (selector: string, text: string) => {
+      const el = card.querySelector(selector);
+      if (el) el.textContent = text;
+    };
+    setText("[data-wish-name]", wish.name);
+    setText("[data-wish-relation]", wish.relation);
+    setText("[data-wish-message]", `“${wish.message}”`);
+
+    track.prepend(card);
+  }
+
+  function readSaved(): NewWish[] {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function showStatus(text: string, isError: boolean) {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.className = `min-h-[14px] text-[10px] ${isError ? "text-red-500" : "text-gold"}`;
+    setTimeout(() => {
+      statusEl.textContent = "";
+    }, 3000);
+  }
+
+  // Page khule tyare pehla na save thayela wishes pachha lavo
+  readSaved().forEach(addWishCard);
+  renderDots();
+  track?.addEventListener("scroll", updateDots, { passive: true });
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const wish: NewWish = {
+      name: nameInput?.value.trim() ?? "",
+      relation: relationInput?.value.trim() ?? "",
+      message: messageInput?.value.trim() ?? "",
+    };
+
+    if (!wish.name || !wish.message) {
+      showStatus("Please enter your name and message.", true);
+      return;
+    }
+
+    addWishCard(wish);
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...readSaved(), wish]));
+    } catch {}
+
+    form.reset();
+    renderDots();
+    track?.scrollTo({ left: 0, behavior: "smooth" });
+    track?.scrollIntoView({ behavior: "smooth", block: "center" });
+    showStatus("Thank you! Your wish has been added.", false);
+  });
+</script>

@@ -1,0 +1,32 @@
+---
+import type { Wish } from "../types";
+import flowerTopRight from "../assets/images/wishes/flower-bottom-right.png";
+import flowerBottomLeft from "../assets/images/wishes/flower-top-left.png";
+interface Props {
+  wish: Wish;
+}
+
+const { wish } = Astro.props;
+---
+
+<article
+  data-wish-card
+  class="relative h-[164px] w-[245px] shrink-0 snap-start border border-gray-200 bg-white px-5 pt-10 text-center"
+>
+  <img
+    src={flowerTopRight.src}
+    alt=""
+    class="pointer-events-none absolute -right-3 -top-4 h-[80px] w-[80px] max-w-none"
+  />
+  <img
+    src={flowerBottomLeft.src}
+    alt=""
+    class="pointer-events-none absolute -bottom-4 -left-4 h-[80px] w-[80px] max-w-none"
+  />
+
+  <h3 data-wish-name class="font-body text-[12px] text-black">{wish.name}</h3>
+  <p data-wish-relation class="text-[7px] text-gray-800">{wish.relation}</p>
+  <p data-wish-message class="mt-6 line-clamp-5 text-[7px] leading-[11px] text-gray-800">
+    “{wish.message}”
+  </p>
+</article>

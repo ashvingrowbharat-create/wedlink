@@ -1,0 +1,29 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import BottomNav from "../components/BottomNav.astro";
+import CornerLeaves from "../components/CornerLeaves.astro";
+import EventCard from "../components/EventCard.astro";
+import { events } from "../data/events";
+---
+
+<MainLayout title="Events - Wedlink">
+
+  <div class="absolute inset-0 overflow-y-auto pb-[170px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+    <PageHeader eyebrow="WEDDING FRIDAY TO SUNDAY" title="Events Timeline" />
+
+    <section class="px-6 pt-2">
+      {
+        events.map((event, index) => (
+          <EventCard event={event} isLast={index === events.length - 1} />
+        ))
+      }
+    </section>
+
+  </div>
+
+  <CornerLeaves />
+  <BottomNav current="Events" />
+
+</MainLayout>
